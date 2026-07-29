@@ -642,9 +642,9 @@ function za(e, t) {
 }
 
 const formulaCursorTex = {
-    normal: `\\color{#315e9b}{\\rule[-0.22em]{1.5pt}{1.18em}}`,
-    fraction: `\\color{#315e9b}{\\rule[-0.17em]{1.3pt}{0.96em}}`,
-    script: `\\color{#315e9b}{\\rule[-0.13em]{1.15pt}{0.84em}}`
+    normal: `\\color{#315e9b}{\\rule[-0.2em]{1.5pt}{1.04em}}`,
+    fraction: `\\color{#315e9b}{\\rule[-0.16em]{1.3pt}{0.88em}}`,
+    script: `\\color{#315e9b}{\\rule[-0.12em]{1.15pt}{0.76em}}`
 };
 
 function createFormulaNode(template) {

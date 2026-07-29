@@ -33,6 +33,24 @@
   text-align: center;
 }
 
+/* KaTeX renders the input caret as a rule. Keep it compact around the
+   formula baseline and make the active insertion point easier to find. */
+.formula-editor-display .rule {
+  animation: formula-caret-blink 1s steps(1, end) infinite;
+}
+
+@keyframes formula-caret-blink {
+  0%,
+  48% {
+    opacity: 1;
+  }
+
+  49%,
+  100% {
+    opacity: 0;
+  }
+}
+
 .prompt-area.result-correct .formula-editor-display {
   border-color: var(--sage);
   background: var(--sage-soft);
@@ -96,5 +114,11 @@
 
   .previous-button span {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formula-editor-display .rule {
+    animation: none;
   }
 }
