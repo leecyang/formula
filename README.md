@@ -22,6 +22,7 @@ React 19 + Vite 的高数公式训练应用。用户通过用户名和密码登�
 - 构建命令：`npm run build`
 - 输出目录：`dist`
 - 生产分支：`main`
+- Node.js：22（见 `.nvmrc`）
 
 生产 Supabase URL 和 publishable key 作为浏览器公开配置内置于
 `src/supabase.js`，因此 Git 集成构建不依赖 Pages 环境变量。`.env.local`
