@@ -20009,9 +20009,11 @@ function Pa(e, t = !1) {
 function Fa({
     tex: e,
     display: t = !1,
-    className: n = ``
+    className: n = ``,
+    containerRef: r = null
 }) {
     return (0, Y.jsx)(`span`, {
+        ref: r,
         className: n,
         "aria-label": e,
         dangerouslySetInnerHTML: Pa(e, t)
@@ -20194,7 +20196,7 @@ function Ba() {
     let [e, t] = (0, l.useState)(!1), [n, r] = (0, l.useState)(`equivalent`), [i, a] = (0, l.useState)({}), [o, s] = (0, l.useState)(Aa()), [c, u] = (0, l.useState)(0), [answerNodes, f] = (0, l.useState)([]), [cursor, setCursor] = (0, l.useState)({
         path: [],
         index: 0
-    }), [questionHistory, setQuestionHistory] = (0, l.useState)([]), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0);
+    }), [questionHistory, setQuestionHistory] = (0, l.useState)([]), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0), formulaDisplayRef = (0, l.useRef)(null);
     (0, l.useEffect)(() => {
         queueMicrotask(() => {
             let e = Aa();
@@ -20326,6 +20328,19 @@ function Ba() {
         he = () => {
             b(e => e + 1), u(0), setQuestionHistory([]), se()
         };
+    (0, l.useEffect)(() => {
+        let frame = requestAnimationFrame(() => {
+            let container = formulaDisplayRef.current,
+                cursorElement = container?.querySelector(`.rule`);
+            if (!container || !cursorElement) return;
+            let containerRect = container.getBoundingClientRect(),
+                cursorRect = cursorElement.getBoundingClientRect(),
+                edgePadding = 18,
+                formulaRight = autoSuffix && cursor.path.length === 0 && cursor.index === answerNodes.length ? container.querySelector(`.katex-html`)?.getBoundingClientRect().right ?? cursorRect.right : cursorRect.right;
+            formulaRight > containerRect.right - edgePadding && (container.scrollLeft += formulaRight - containerRect.right + edgePadding), cursorRect.left < containerRect.left + edgePadding && (container.scrollLeft -= containerRect.left + edgePadding - cursorRect.left)
+        });
+        return () => cancelAnimationFrame(frame)
+    }, [d, c, n, p, cursor, autoSuffix, answerNodes.length]);
     if (!e || !te) return (0, Y.jsx)(`main`, {
         className: `loading-shell`,
         children: (0, Y.jsxs)(`div`, {
@@ -20443,7 +20458,8 @@ function Ba() {
                     }), (0, Y.jsx)(Fa, {
                         tex: D,
                         display: !0,
-                        className: `prompt-formula formula-editor-display`
+                        className: `prompt-formula formula-editor-display`,
+                        containerRef: formulaDisplayRef
                     }), te.condition ? (0, Y.jsxs)(`p`, {
                         className: `condition`,
                         children: [`条件：`, (0, Y.jsx)(Fa, {
