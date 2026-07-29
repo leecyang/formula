@@ -40,5 +40,7 @@ React 19 + Vite 的高数公式训练应用。用户通过用户名和密码登�
 
 - 前端只使用 publishable key，不得使用 secret/service-role key。
 - `practice_days` 启用 RLS，用户只能访问 `auth.uid()` 对应的数据。
+- `practice_question_results` 以用户、日期和题目为唯一键保存逐题结果，
+  正确率按唯一题目计算，重复提交不会重复计数。
 - 写入通过 `record_practice_result` 原子 RPC 完成；函数为 `SECURITY INVOKER`。
 - 旧的 `formula-recall-history-v1` 本地进度会被删除，不会上传。

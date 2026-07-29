@@ -622,6 +622,9 @@ function La(e, t) {
 function Ra() {
     return {
         answeredIds: [],
+        attemptedIds: [],
+        correctIds: [],
+        questionResults: {},
         attempts: 0,
         correctAttempts: 0
     }
@@ -795,7 +798,7 @@ function Ba({
     let [e, t] = (0, l.useState)(!1), [n, r] = (0, l.useState)(`equivalent`), [i, a] = (0, l.useState)(initialHistory), [o, s] = (0, l.useState)(Aa()), [c, u] = (0, l.useState)(0), [answerNodes, f] = (0, l.useState)([]), [cursor, setCursor] = (0, l.useState)({
         path: [],
         index: 0
-    }), [questionHistory, setQuestionHistory] = (0, l.useState)([]), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0), [pendingResult, setPendingResult] = (0, l.useState)(null), [isSaving, setIsSaving] = (0, l.useState)(!1), formulaDisplayRef = (0, l.useRef)(null);
+    }), [questionHistory, setQuestionHistory] = (0, l.useState)([]), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0), [pendingResult, setPendingResult] = (0, l.useState)(null), [isSaving, setIsSaving] = (0, l.useState)(!1), [showFormulaSummary, setShowFormulaSummary] = (0, l.useState)(!1), formulaDisplayRef = (0, l.useRef)(null);
     (0, l.useEffect)(() => {
         queueMicrotask(() => {
             let e = Aa(),
@@ -904,7 +907,19 @@ function Ba({
         previousQuestion = () => {
             let previous = questionHistory[questionHistory.length - 1];
             if (!previous) return;
-            setQuestionHistory(history => history.slice(0, -1)), r(previous.module), u(previous.index), se()
+            let question = w[previous.module]?.[previous.index],
+                previousResult = question ? S.questionResults?.[question.id] : null;
+            setQuestionHistory(history => history.slice(0, -1)), r(previous.module), u(previous.index);
+            if (question && previousResult) {
+                let previousSuffix = automaticAnswerSuffix(question);
+                f([{
+                    type: `atom`,
+                    tex: answerWithoutAutomaticSuffix(question.answer, previousSuffix)
+                }]), setCursor({
+                    path: [],
+                    index: 1
+                }), m(`reviewed`), v(`这道题已作答，已展示正确答案。`)
+            } else se()
         },
         fe = template => {
             let node = createFormulaNode(template),
@@ -949,6 +964,14 @@ function Ba({
         return () => cancelAnimationFrame(frame)
     }, [d, c, n, p, cursor, autoSuffix, answerNodes.length]);
     (0, l.useEffect)(() => {
+        if (!showFormulaSummary) return;
+        let closeOnEscape = event => {
+            event.key === `Escape` && setShowFormulaSummary(!1)
+        };
+        document.addEventListener(`keydown`, closeOnEscape);
+        return () => document.removeEventListener(`keydown`, closeOnEscape)
+    }, [showFormulaSummary]);
+    (0, l.useEffect)(() => {
         if (!currentModuleComplete || p !== `correct` && p !== `revealed`) return;
         let timer = setTimeout(() => {
             let nextModule = nextTrainingModule(n, C);
@@ -974,7 +997,7 @@ function Ba({
     let ge = C.has(te.id),
         promptWithBoundary = `${te.prompt}{}`,
         renderedAutoSuffix = autoSuffix ? `\\color{#718a72}{${autoSuffix}}` : ``,
-        D = p === `correct` || p === `revealed` ? `${promptWithBoundary}${te.answer}` : `${promptWithBoundary}${renderFormulaNodes(answerNodes,cursor)}${renderedAutoSuffix}`,
+        D = p === `correct` || p === `revealed` || p === `reviewed` ? `${promptWithBoundary}${te.answer}` : `${promptWithBoundary}${renderFormulaNodes(answerNodes,cursor)}${renderedAutoSuffix}`,
         keyboardHint = n === `integral` ? `已自动补全 +C` : n === `taylor` ? `已自动补全无穷小项` : `光标位置智能插入`;
     return (0, Y.jsxs)(`main`, {
         className: `site-shell${isSaving ? ` is-saving` : ``}${pendingResult && !isSaving ? ` has-save-error` : ``}`,
@@ -1021,7 +1044,12 @@ function Ba({
                 })]
             }), (0, Y.jsxs)(`div`, {
                 className: `account-controls`,
-                children: [(0, Y.jsx)(`span`, {
+                children: [(0, Y.jsx)(`button`, {
+                    type: `button`,
+                    className: `formula-summary-button`,
+                    onClick: () => setShowFormulaSummary(!0),
+                    children: `全部公式`
+                }), (0, Y.jsx)(`span`, {
                     children: username
                 }), (0, Y.jsx)(`button`, {
                     type: `button`,
@@ -1029,7 +1057,81 @@ function Ba({
                     children: `退出`
                 })]
             })]
-        }), isSaving || pendingResult ? (0, Y.jsxs)(`div`, {
+        }), showFormulaSummary ? (0, Y.jsx)(`div`, {
+            className: `formula-summary-backdrop`,
+            role: `presentation`,
+            onMouseDown: () => setShowFormulaSummary(!1),
+            children: (0, Y.jsxs)(`section`, {
+                className: `formula-summary-dialog`,
+                role: `dialog`,
+                "aria-modal": `true`,
+                "aria-labelledby": `formula-summary-title`,
+                onMouseDown: event => event.stopPropagation(),
+                children: [(0, Y.jsxs)(`div`, {
+                    className: `formula-summary-head`,
+                    children: [(0, Y.jsxs)(`div`, {
+                        children: [(0, Y.jsx)(`p`, {
+                            children: `FORMULA CATALOG`
+                        }), (0, Y.jsx)(`h2`, {
+                            id: `formula-summary-title`,
+                            children: `全部公式总结`
+                        })]
+                    }), (0, Y.jsx)(`button`, {
+                        type: `button`,
+                        onClick: () => setShowFormulaSummary(!1),
+                        "aria-label": `关闭全部公式总结`,
+                        children: `×`
+                    })]
+                }), (0, Y.jsxs)(`div`, {
+                    className: `formula-summary-legend`,
+                    children: [(0, Y.jsxs)(`span`, {
+                        className: `legend-correct`,
+                        children: [(0, Y.jsx)(`i`, {}), `已答对`]
+                    }), (0, Y.jsxs)(`span`, {
+                        className: `legend-incorrect`,
+                        children: [(0, Y.jsx)(`i`, {}), `已看答案 / 待订正`]
+                    }), (0, Y.jsxs)(`span`, {
+                        className: `legend-pending`,
+                        children: [(0, Y.jsx)(`i`, {}), `未作答`]
+                    })]
+                }), (0, Y.jsx)(`div`, {
+                    className: `formula-summary-content`,
+                    children: Oa.map(moduleName => (0, Y.jsxs)(`section`, {
+                        className: `formula-summary-module`,
+                        children: [(0, Y.jsxs)(`div`, {
+                            className: `formula-summary-module-head`,
+                            children: [(0, Y.jsx)(`h3`, {
+                                children: va[moduleName].label
+                            }), (0, Y.jsxs)(`span`, {
+                                children: [Ta[moduleName].filter(question => C.has(question.id)).length, `/`, Ta[moduleName].length]
+                            })]
+                        }), (0, Y.jsx)(`div`, {
+                            className: `formula-summary-grid`,
+                            children: Ta[moduleName].map(question => {
+                                let result = S.questionResults?.[question.id],
+                                    statusClass = result === `correct` ? `completed-correct` : result ? `completed-incorrect` : `pending`,
+                                    statusLabel = result === `correct` ? `已答对` : result === `revealed` ? `已看答案` : result === `wrong` ? `待订正` : `未作答`;
+                                return (0, Y.jsxs)(`article`, {
+                                    className: `formula-summary-item ${statusClass}`,
+                                    children: [(0, Y.jsx)(`span`, {
+                                        className: `formula-summary-status`,
+                                        children: statusLabel
+                                    }), (0, Y.jsx)(Fa, {
+                                        tex: `${question.prompt}{}${question.answer}`,
+                                        display: !0,
+                                        className: `formula-summary-formula`
+                                    }), question.condition ? (0, Y.jsxs)(`small`, {
+                                        children: [`条件：`, (0, Y.jsx)(Fa, {
+                                            tex: question.condition
+                                        })]
+                                    }) : null]
+                                }, question.id)
+                            })
+                        })]
+                    }, moduleName))
+                })]
+            })
+        }) : null, isSaving || pendingResult ? (0, Y.jsxs)(`div`, {
             className: `sync-banner${pendingResult && !isSaving ? ` sync-error` : ``}`,
             role: pendingResult && !isSaving ? `alert` : `status`,
             children: [(0, Y.jsx)(`span`, {
@@ -1165,7 +1267,7 @@ function Ba({
                     className: `feedback feedback-${p}`,
                     children: [(0, Y.jsxs)(`div`, {
                         children: [(0, Y.jsx)(`strong`, {
-                            children: p === `correct` ? `写对了` : p === `wrong` ? `还差一点` : `已显示答案`
+                            children: p === `correct` ? `写对了` : p === `wrong` ? `还差一点` : p === `reviewed` ? `这题已作答` : `已显示答案`
                         }), (0, Y.jsx)(`p`, {
                             children: p === `wrong` ? `检查符号、系数、次数和 +C，再试一次。` : te.insight
                         })]
@@ -1176,7 +1278,7 @@ function Ba({
                             children: `→`
                         })]
                     })]
-                }), (0, Y.jsxs)(`div`, {
+                }), p === `reviewed` ? null : (0, Y.jsxs)(`div`, {
                     className: `primary-actions`,
                     children: [(0, Y.jsx)(`button`, {
                         type: `button`,
