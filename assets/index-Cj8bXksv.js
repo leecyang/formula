@@ -20051,7 +20051,7 @@ function za(e, t) {
     return r
 }
 
-const formulaCursorTex = `\\color{#315e9b}{\\rule{1.5pt}{1.25em}}`;
+const formulaCursorTex = `\\color{#315e9b}{\\rule[-0.22em]{1.5pt}{1.18em}}`;
 
 function createFormulaNode(template) {
     if (template === `\\frac{▯}{}`) {
