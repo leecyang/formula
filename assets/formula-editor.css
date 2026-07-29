@@ -36,7 +36,25 @@
 /* KaTeX renders the input caret as a rule. Keep it compact around the
    formula baseline and make the active insertion point easier to find. */
 .formula-editor-display .formula-input-caret {
+  position: relative;
   display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline: 1px;
+  vertical-align: -0.1em;
+  overflow: visible;
+}
+
+.formula-editor-display .formula-input-caret::after {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 2px;
+  height: 1.08em;
+  content: "";
+  border-radius: 1px;
+  background: #315e9b;
+  transform: translateY(-50%);
   animation: formula-caret-blink 0.9s steps(1, end) infinite;
   will-change: opacity;
 }
@@ -147,6 +165,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .formula-editor-display .formula-input-caret {
+    animation: none;
+  }
+
+  .formula-editor-display .formula-input-caret::after {
     animation: none;
   }
 }

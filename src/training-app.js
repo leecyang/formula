@@ -672,9 +672,9 @@ function za(e, t) {
 }
 
 const formulaCursorTex = {
-    normal: `\\htmlClass{formula-input-caret formula-input-caret-normal}{\\color{#315e9b}{\\rule[-0.28em]{1.5pt}{0.9em}}}`,
-    fraction: `\\htmlClass{formula-input-caret formula-input-caret-fraction}{\\color{#315e9b}{\\rule[-0.2em]{1.3pt}{0.76em}}}`,
-    script: `\\htmlClass{formula-input-caret formula-input-caret-script}{\\color{#315e9b}{\\rule[-0.15em]{1.15pt}{0.66em}}}`
+    normal: `\\htmlClass{formula-input-caret formula-input-caret-normal}{\\kern{2px}}`,
+    fraction: `\\htmlClass{formula-input-caret formula-input-caret-fraction}{\\kern{2px}}`,
+    script: `\\htmlClass{formula-input-caret formula-input-caret-script}{\\kern{2px}}`
 };
 
 function createFormulaNode(template) {
