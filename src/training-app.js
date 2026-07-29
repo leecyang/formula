@@ -1028,7 +1028,7 @@ function Ba({
         D = p === `correct` || p === `revealed` || p === `reviewed` ? `${promptWithBoundary}${te.answer}` : `${promptWithBoundary}${renderFormulaNodes(answerNodes,cursor)}${renderedAutoSuffix}`,
         keyboardHint = n === `integral` ? `已自动补全 +C` : n === `taylor` ? `已自动补全无穷小项` : `光标位置智能插入`;
     return (0, Y.jsxs)(`main`, {
-        className: `site-shell${isSaving ? ` is-saving` : ``}${pendingResult && !isSaving ? ` has-save-error` : ``}`,
+        className: `site-shell`,
         "aria-busy": isSaving,
         children: [(0, Y.jsxs)(`header`, {
             className: `topbar`,

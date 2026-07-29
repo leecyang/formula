@@ -420,16 +420,6 @@
   font-size: 10px;
 }
 
-.site-shell.is-saving .module-tabs,
-.site-shell.is-saving .workspace,
-.site-shell.is-saving .account-controls,
-.site-shell.has-save-error .module-tabs,
-.site-shell.has-save-error .workspace,
-.site-shell.has-save-error .account-controls {
-  pointer-events: none;
-  opacity: 0.66;
-}
-
 @media (max-width: 720px) {
   .auth-card {
     padding: 28px 22px;
