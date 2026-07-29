@@ -20186,6 +20186,15 @@ function answerWithoutAutomaticSuffix(answer, suffix) {
     return suffix && answer.endsWith(suffix) ? answer.slice(0, -suffix.length) : answer
 }
 
+function nextTrainingModule(currentModule, answeredIds) {
+    let currentIndex = Oa.indexOf(currentModule);
+    for (let offset = 1; offset < Oa.length; offset += 1) {
+        let candidate = Oa[(currentIndex + offset) % Oa.length];
+        if (Ta[candidate].some(question => !answeredIds.has(question.id))) return candidate
+    }
+    return Oa[(currentIndex + 1) % Oa.length]
+}
+
 function Ba() {
     let [e, t] = (0, l.useState)(!1), [n, r] = (0, l.useState)(`equivalent`), [i, a] = (0, l.useState)({}), [o, s] = (0, l.useState)(Aa()), [c, u] = (0, l.useState)(0), [answerNodes, f] = (0, l.useState)([]), [cursor, setCursor] = (0, l.useState)({
         path: [],
@@ -20219,6 +20228,7 @@ function Ba() {
         ee = w[n],
         te = ee[c],
         ne = Ta[n].filter(e => C.has(e.id)).length,
+        currentModuleComplete = Ta[n].every(question => C.has(question.id)),
         re = Math.round(S.answeredIds.length / wa.length * 100),
         ie = S.attempts === 0 ? 0 : Math.round(S.correctAttempts / S.attempts * 100),
         ae = za(i, S),
@@ -20274,6 +20284,14 @@ function Ba() {
         },
         E = () => {
             if (!te) return;
+            if (currentModuleComplete) {
+                let nextModule = nextTrainingModule(n, C);
+                setQuestionHistory(history => [...history, {
+                    module: n,
+                    index: c
+                }]), r(nextModule), u(oe(nextModule)), se();
+                return
+            }
             let e = ee.findIndex((e, t) => t > c && !C.has(e.id)),
                 t = ee.findIndex(e => !C.has(e.id)),
                 nextIndex = e === -1 ? t === -1 ? (c + 1) % ee.length : t : e;
@@ -20335,6 +20353,17 @@ function Ba() {
         });
         return () => cancelAnimationFrame(frame)
     }, [d, c, n, p, cursor, autoSuffix, answerNodes.length]);
+    (0, l.useEffect)(() => {
+        if (!currentModuleComplete || p !== `correct` && p !== `revealed`) return;
+        let timer = setTimeout(() => {
+            let nextModule = nextTrainingModule(n, C);
+            setQuestionHistory(history => [...history, {
+                module: n,
+                index: c
+            }]), r(nextModule), u(oe(nextModule)), se()
+        }, 900);
+        return () => clearTimeout(timer)
+    }, [currentModuleComplete, p, n, c, C, oe]);
     if (!e || !te) return (0, Y.jsx)(`main`, {
         className: `loading-shell`,
         children: (0, Y.jsxs)(`div`, {
@@ -20528,7 +20557,7 @@ function Ba() {
                     }), p === `wrong` ? null : (0, Y.jsxs)(`button`, {
                         type: `button`,
                         onClick: E,
-                        children: [`下一题 `, (0, Y.jsx)(`span`, {
+                        children: [currentModuleComplete ? `下一模块 ` : `下一题 `, (0, Y.jsx)(`span`, {
                             children: `→`
                         })]
                     })]
