@@ -19418,44 +19418,38 @@ var pa = function(e, t) {
     ya = [{
         id: `eq-sin`,
         module: `equivalent`,
-        prompt: `x\\sim`,
-        answer: `\\sin x`,
-        accepted: [`sinx`],
+        prompt: `\\sin x\\sim`,
+        answer: `x`,
         insight: `最基础的一阶等价无穷小。`
     }, {
         id: `eq-tan`,
         module: `equivalent`,
-        prompt: `x\\sim`,
-        answer: `\\tan x`,
-        accepted: [`tanx`],
+        prompt: `\\tan x\\sim`,
+        answer: `x`,
         insight: `最基础的一阶等价无穷小。`
     }, {
         id: `eq-arcsin`,
         module: `equivalent`,
-        prompt: `x\\sim`,
-        answer: `\\arcsin x`,
-        accepted: [`arcsinx`],
+        prompt: `\\arcsin x\\sim`,
+        answer: `x`,
         insight: `反三角函数在原点附近也与 x 同阶。`
     }, {
         id: `eq-arctan`,
         module: `equivalent`,
-        prompt: `x\\sim`,
-        answer: `\\arctan x`,
-        accepted: [`arctanx`],
+        prompt: `\\arctan x\\sim`,
+        answer: `x`,
         insight: `反三角函数在原点附近也与 x 同阶。`
     }, {
         id: `eq-exp`,
         module: `equivalent`,
-        prompt: `x\\sim`,
-        answer: `e^x-1`,
-        accepted: [`exp(x)-1`],
+        prompt: `e^x-1\\sim`,
+        answer: `x`,
         insight: `由 eˣ 的一阶泰勒展开得到。`
     }, {
         id: `eq-log`,
         module: `equivalent`,
-        prompt: `x\\sim`,
-        answer: `\\ln(1+x)`,
-        accepted: [`ln(1+x)`],
+        prompt: `\\ln(1+x)\\sim`,
+        answer: `x`,
         insight: `由 ln(1+x) 的一阶泰勒展开得到。`
     }, {
         id: `eq-binomial`,
