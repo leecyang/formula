@@ -19397,7 +19397,7 @@ var pa = function(e, t) {
         equivalent: {
             label: `等价无穷小`,
             shortLabel: `等价无穷小`,
-            eyebrow: `当 x → 0 时`
+            eyebrow: `当 x → 0 时，化为 x 的幂`
         },
         taylor: {
             label: `泰勒公式`,
@@ -19462,8 +19462,8 @@ var pa = function(e, t) {
         id: `eq-power`,
         module: `equivalent`,
         prompt: `a^x-1\\sim`,
-        answer: `x\\ln a`,
-        accepted: [`\\ln(a)x`],
+        answer: `(\\ln a)x`,
+        accepted: [`x\\ln a`, `\\ln(a)x`],
         condition: `a>0,\\ a\\ne1`,
         insight: `把 aˣ 写成 e^(x ln a)。`
     }, {
@@ -19476,22 +19476,22 @@ var pa = function(e, t) {
         id: `eq-exp-diff`,
         module: `equivalent`,
         prompt: `e^x-1-x\\sim`,
-        answer: `\\frac{x^2}{2}`,
-        accepted: [`\\frac12x^2`, `x^2/2`],
+        answer: `\\frac12x^2`,
+        accepted: [`\\frac{x^2}{2}`, `x^2/2`],
         insight: `常数项与一次项抵消，首个非零项是二次项。`
     }, {
         id: `eq-log-diff`,
         module: `equivalent`,
         prompt: `x-\\ln(1+x)\\sim`,
-        answer: `\\frac{x^2}{2}`,
-        accepted: [`\\frac12x^2`, `x^2/2`],
+        answer: `\\frac12x^2`,
+        accepted: [`\\frac{x^2}{2}`, `x^2/2`],
         insight: `一次项抵消后，保留二次项。`
     }, {
         id: `eq-cos-diff`,
         module: `equivalent`,
         prompt: `1-\\cos x\\sim`,
-        answer: `\\frac{x^2}{2}`,
-        accepted: [`\\frac12x^2`, `x^2/2`],
+        answer: `\\frac12x^2`,
+        accepted: [`\\frac{x^2}{2}`, `x^2/2`],
         insight: `这是最常用的二阶等价无穷小之一。`
     }, {
         id: `eq-cos-power`,
@@ -19505,57 +19505,57 @@ var pa = function(e, t) {
         id: `eq-sin-diff`,
         module: `equivalent`,
         prompt: `x-\\sin x\\sim`,
-        answer: `\\frac{x^3}{6}`,
-        accepted: [`\\frac16x^3`, `x^3/6`],
+        answer: `\\frac16x^3`,
+        accepted: [`\\frac{x^3}{6}`, `x^3/6`],
         insight: `一次项抵消后，首个非零项是三次项。`
     }, {
         id: `eq-arcsin-diff`,
         module: `equivalent`,
         prompt: `\\arcsin x-x\\sim`,
-        answer: `\\frac{x^3}{6}`,
-        accepted: [`\\frac16x^3`, `x^3/6`],
+        answer: `\\frac16x^3`,
+        accepted: [`\\frac{x^3}{6}`, `x^3/6`],
         insight: `arcsin x 的三次项系数为 +1/6。`
     }, {
         id: `eq-tan-diff`,
         module: `equivalent`,
         prompt: `\\tan x-x\\sim`,
-        answer: `\\frac{x^3}{3}`,
-        accepted: [`\\frac13x^3`, `x^3/3`],
+        answer: `\\frac13x^3`,
+        accepted: [`\\frac{x^3}{3}`, `x^3/3`],
         insight: `tan x 的三次项系数为 +1/3。`
     }, {
         id: `eq-arctan-diff`,
         module: `equivalent`,
         prompt: `x-\\arctan x\\sim`,
-        answer: `\\frac{x^3}{3}`,
-        accepted: [`\\frac13x^3`, `x^3/3`],
+        answer: `\\frac13x^3`,
+        accepted: [`\\frac{x^3}{3}`, `x^3/3`],
         insight: `arctan x 的三次项系数为 -1/3。`
     }, {
         id: `eq-tan-sin`,
         module: `equivalent`,
         prompt: `\\tan x-\\sin x\\sim`,
-        answer: `\\frac{x^3}{2}`,
-        accepted: [`\\frac12x^3`, `x^3/2`],
+        answer: `\\frac12x^3`,
+        accepted: [`\\frac{x^3}{2}`, `x^3/2`],
         insight: `三次项系数相减：1/3-(-1/6)=1/2。`
     }, {
         id: `eq-arcs`,
         module: `equivalent`,
         prompt: `\\arcsin x-\\arctan x\\sim`,
-        answer: `\\frac{x^3}{2}`,
-        accepted: [`\\frac12x^3`, `x^3/2`],
+        answer: `\\frac12x^3`,
+        accepted: [`\\frac{x^3}{2}`, `x^3/2`],
         insight: `三次项系数相减：1/6-(-1/3)=1/2。`
     }, {
         id: `eq-sqrt`,
         module: `equivalent`,
         prompt: `\\sqrt{1+x}-1\\sim`,
-        answer: `\\frac{x}{2}`,
-        accepted: [`\\frac12x`, `x/2`],
+        answer: `\\frac12x`,
+        accepted: [`\\frac{x}{2}`, `x/2`],
         insight: `是二项式等价式取 α=1/2 的特例。`
     }, {
         id: `eq-nth-root`,
         module: `equivalent`,
         prompt: `\\sqrt[n]{1+x}-1\\sim`,
-        answer: `\\frac{x}{n}`,
-        accepted: [`x/n`],
+        answer: `\\frac1n x`,
+        accepted: [`\\frac{x}{n}`, `x/n`],
         condition: `n\\in\\mathbb N_+`,
         insight: `是二项式等价式取 α=1/n 的特例。`
     }],
