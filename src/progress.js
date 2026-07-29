@@ -103,12 +103,5 @@ export async function recordPracticeResult(
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new Error("保存成功但服务器未返回进度。");
-
-  const { data: questionRows, error: questionError } = await client
-    .from("practice_question_results")
-    .select("question_id,result")
-    .eq("practice_date", practiceDate);
-
-  if (questionError) throw questionError;
-  return practiceDayFromRow(row, questionRows ?? []);
+  return row;
 }

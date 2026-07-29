@@ -630,6 +630,32 @@ function Ra() {
     }
 }
 
+const resultPriority = {
+    wrong: 1,
+    revealed: 2,
+    correct: 3
+};
+
+function applyResultLocally(day, action) {
+    let questionResults = {
+            ...(day?.questionResults ?? {})
+        },
+        previous = questionResults[action.questionId];
+    if (!previous || resultPriority[action.result] > resultPriority[previous]) questionResults[action.questionId] = action.result;
+    let attemptedIds = Object.keys(questionResults),
+        answeredIds = attemptedIds.filter(id => questionResults[id] === `correct` || questionResults[id] === `revealed`),
+        correctIds = attemptedIds.filter(id => questionResults[id] === `correct`);
+    return {
+        ...day,
+        questionResults,
+        attemptedIds,
+        answeredIds,
+        correctIds,
+        attempts: attemptedIds.length,
+        correctAttempts: correctIds.length
+    }
+}
+
 function za(e, t) {
     let n = t.completedAt ? 0 : -1,
         r = 0;
@@ -798,7 +824,7 @@ function Ba({
     let [e, t] = (0, l.useState)(!1), [n, r] = (0, l.useState)(`equivalent`), [i, a] = (0, l.useState)(initialHistory), [o, s] = (0, l.useState)(Aa()), [c, u] = (0, l.useState)(0), [answerNodes, f] = (0, l.useState)([]), [cursor, setCursor] = (0, l.useState)({
         path: [],
         index: 0
-    }), [questionHistory, setQuestionHistory] = (0, l.useState)([]), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0), [pendingResult, setPendingResult] = (0, l.useState)(null), [isSaving, setIsSaving] = (0, l.useState)(!1), [showFormulaSummary, setShowFormulaSummary] = (0, l.useState)(!1), formulaDisplayRef = (0, l.useRef)(null);
+    }), [questionHistory, setQuestionHistory] = (0, l.useState)([]), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0), [pendingResult, setPendingResult] = (0, l.useState)(null), [savingCount, setSavingCount] = (0, l.useState)(0), [showFormulaSummary, setShowFormulaSummary] = (0, l.useState)(!1), formulaDisplayRef = (0, l.useRef)(null);
     (0, l.useEffect)(() => {
         queueMicrotask(() => {
             let e = Aa(),
@@ -831,33 +857,35 @@ function Ba({
                 index: 0
             }), m(`idle`), v(``)
         },
+        isSaving = savingCount > 0,
         persistResult = async action => {
-            setIsSaving(!0), v(`正在保存进度…`);
+            setSavingCount(count => count + 1);
             try {
-                let nextDay = await onRecordResult({
+                await onRecordResult({
                     practiceDate: action.practiceDate,
                     questionId: action.questionId,
                     result: action.result
                 });
-                a(history => ({
-                    ...history,
-                    [action.practiceDate]: nextDay
-                })), m(action.status), setPendingResult(null), v(``)
+                setPendingResult(pending => pending?.id === action.id ? null : pending)
             } catch {
                 setPendingResult(action), v(`进度保存失败，请检查网络后重试。`)
             } finally {
-                setIsSaving(!1)
+                setSavingCount(count => Math.max(0, count - 1))
             }
         },
         submitResult = (result, status) => {
-            if (!te || isSaving || pendingResult) return;
+            if (!te) return;
             let action = {
+                id: `${o}-${te.id}-${Date.now()}`,
                 practiceDate: o,
                 questionId: te.id,
                 result,
                 status
             };
-            setPendingResult(action), persistResult(action)
+            a(history => ({
+                ...history,
+                [action.practiceDate]: applyResultLocally(history[action.practiceDate] ?? Ra(), action)
+            })), m(status), v(``), persistResult(action)
         },
         ue = () => {
             if (te) {
