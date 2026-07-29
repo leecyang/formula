@@ -19838,7 +19838,7 @@ var pa = function(e, t) {
                 template: `n`
             }, {
                 label: `α`,
-                template: `\\alpha`
+                template: `\\alpha `
             }, {
                 label: `C`,
                 template: `C`
@@ -19948,7 +19948,7 @@ var pa = function(e, t) {
                 template: `\\int `
             }, {
                 label: `∞`,
-                template: `\\infty`
+                template: `\\infty `
             }, {
                 label: `ℕ⁺`,
                 template: `\\mathbb N_+`
