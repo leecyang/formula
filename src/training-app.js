@@ -581,7 +581,7 @@ function Pa(e, t = !1) {
                 displayMode: t,
                 throwOnError: !1,
                 strict: !1,
-                trust: !1,
+                trust: context => context.command === `\\htmlClass`,
                 output: `html`
             })
         }
@@ -669,9 +669,9 @@ function za(e, t) {
 }
 
 const formulaCursorTex = {
-    normal: `\\color{#315e9b}{\\rule[-0.2em]{1.5pt}{1.04em}}`,
-    fraction: `\\color{#315e9b}{\\rule[-0.16em]{1.3pt}{0.88em}}`,
-    script: `\\color{#315e9b}{\\rule[-0.12em]{1.15pt}{0.76em}}`
+    normal: `\\htmlClass{formula-input-caret formula-input-caret-normal}{\\color{#315e9b}{\\rule[-0.2em]{1.5pt}{1.04em}}}`,
+    fraction: `\\htmlClass{formula-input-caret formula-input-caret-fraction}{\\color{#315e9b}{\\rule[-0.16em]{1.3pt}{0.88em}}}`,
+    script: `\\htmlClass{formula-input-caret formula-input-caret-script}{\\color{#315e9b}{\\rule[-0.12em]{1.15pt}{0.76em}}}`
 };
 
 function createFormulaNode(template) {
@@ -986,7 +986,7 @@ function Ba({
     (0, l.useEffect)(() => {
         let frame = requestAnimationFrame(() => {
             let container = formulaDisplayRef.current,
-                cursorElement = container?.querySelector(`.rule`);
+                cursorElement = container?.querySelector(`.formula-input-caret`);
             if (!container || !cursorElement) return;
             let containerRect = container.getBoundingClientRect(),
                 cursorRect = cursorElement.getBoundingClientRect(),

@@ -421,6 +421,149 @@
 }
 
 @media (max-width: 720px) {
+  .site-shell {
+    padding: 12px 12px 28px;
+  }
+
+  .site-shell::before {
+    display: none;
+  }
+
+  .topbar {
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .brand-block {
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .brand-block h1 {
+    font-size: clamp(22px, 7vw, 28px);
+  }
+
+  .header-stats {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .stat-chip {
+    min-width: 0;
+    min-height: 42px;
+    justify-content: center;
+    padding: 7px 8px;
+  }
+
+  .module-tabs {
+    display: flex;
+    gap: 6px;
+    width: calc(100% + 2px);
+    margin: 12px -1px 0;
+    padding: 0 1px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .module-tabs button {
+    min-width: 132px;
+    min-height: 50px;
+    padding: 8px 10px;
+    scroll-snap-align: start;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .question-card {
+    padding: 16px 13px 18px;
+  }
+
+  .question-card-head {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding-bottom: 12px;
+  }
+
+  .question-module {
+    flex: 1 1 110px;
+  }
+
+  .previous-button,
+  .shuffle-button {
+    margin-left: 0;
+    padding-inline: 8px;
+  }
+
+  .keyboard-tabs {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .keyboard-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .keyboard-tabs button {
+    flex: 0 0 auto;
+    padding-inline: 11px;
+  }
+
+  .math-keyboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .math-keyboard button {
+    min-width: 0;
+    min-height: 48px;
+  }
+
+  .keyboard-controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .keyboard-controls button {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+
+  .primary-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .feedback {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .feedback button {
+    width: 100%;
+  }
+
+  .progress-card {
+    position: static;
+    padding: 17px 14px;
+  }
+
+  .sync-banner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sync-banner button {
+    width: 100%;
+  }
+
   .auth-card {
     padding: 28px 22px;
     border-radius: 19px;
@@ -460,5 +603,24 @@
 
   .formula-summary-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 390px) {
+  .header-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .question-number,
+  .question-module {
+    font-size: 11px;
+  }
+
+  .keyboard-controls button span {
+    display: none;
+  }
+
+  .formula-summary-head {
+    gap: 12px;
   }
 }
