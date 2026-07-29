@@ -20051,13 +20051,18 @@ function za(e, t) {
     return r
 }
 
-const formulaCursorTex = `\\color{#315e9b}{\\rule[-0.22em]{1.5pt}{1.18em}}`;
+const formulaCursorTex = {
+    normal: `\\color{#315e9b}{\\rule[-0.22em]{1.5pt}{1.18em}}`,
+    fraction: `\\color{#315e9b}{\\rule[-0.17em]{1.3pt}{0.96em}}`,
+    script: `\\color{#315e9b}{\\rule[-0.13em]{1.15pt}{0.84em}}`
+};
 
 function createFormulaNode(template) {
     if (template === `\\frac{▯}{}`) {
         return {
             type: `structure`,
             parts: [`\\frac{`, `}{`, `}`],
+            slotContexts: [`fraction`, `fraction`],
             slots: [
                 [],
                 []
@@ -20069,6 +20074,7 @@ function createFormulaNode(template) {
         return {
             type: `structure`,
             parts: [before, after],
+            slotContexts: [before.includes(`^{`) ? `script` : `inherit`],
             slots: [
                 []
             ]
@@ -20100,10 +20106,10 @@ function sameFormulaPath(left, right) {
     return left.length === right.length && left.every((value, index) => value === right[index])
 }
 
-function renderFormulaNodes(nodes, cursor, path = []) {
+function renderFormulaNodes(nodes, cursor, path = [], context = `normal`) {
     let tex = ``;
     for (let index = 0; index <= nodes.length; index += 1) {
-        if (sameFormulaPath(cursor.path, path) && cursor.index === index) tex += formulaCursorTex;
+        if (sameFormulaPath(cursor.path, path) && cursor.index === index) tex += formulaCursorTex[context] ?? formulaCursorTex.normal;
         if (index === nodes.length) continue;
         let node = nodes[index];
         if (node.type === `atom`) {
@@ -20112,7 +20118,9 @@ function renderFormulaNodes(nodes, cursor, path = []) {
         }
         tex += node.parts.map((part, slotIndex) => {
             let slot = node.slots[slotIndex];
-            return part + (slot ? renderFormulaNodes(slot, cursor, [...path, index, slotIndex]) : ``)
+            let requestedContext = node.slotContexts?.[slotIndex] ?? `inherit`,
+                slotContext = requestedContext === `inherit` ? context : requestedContext;
+            return part + (slot ? renderFormulaNodes(slot, cursor, [...path, index, slotIndex], slotContext) : ``)
         }).join(``)
     }
     return tex
