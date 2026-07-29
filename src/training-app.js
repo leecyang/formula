@@ -509,6 +509,7 @@ const va = {
             label: `结构`,
             keys: [{
                 label: `分数`,
+                icon: `fraction`,
                 template: `\\frac{▯}{}`
             }, {
                 label: `□²`,
@@ -736,7 +737,11 @@ function renderFormulaNodes(nodes, cursor, path = [], context = `normal`) {
             let slot = node.slots[slotIndex];
             let requestedContext = node.slotContexts?.[slotIndex] ?? `inherit`,
                 slotContext = requestedContext === `inherit` ? context : requestedContext;
-            return part + (slot ? renderFormulaNodes(slot, cursor, [...path, index, slotIndex], slotContext) : ``)
+            let renderedSlot = slot ? renderFormulaNodes(slot, cursor, [...path, index, slotIndex], slotContext) : ``;
+            // Preserve visible width for a new, empty fraction. Without it KaTeX
+            // sizes the bar only to the narrow cursor.
+            if (node.parts[0] === `\\frac{` && slot?.length === 0) renderedSlot += `\\phantom{00}`;
+            return part + renderedSlot
         }).join(``)
     }
     return tex
@@ -1252,9 +1257,20 @@ function Ba({
                         className: `math-keyboard`,
                         children: ka[h].keys.filter(key => !(n === `integral` && key.template === `C`) && !(n === `taylor` && key.template.startsWith(`o(`))).map(e => (0, Y.jsx)(`button`, {
                             type: `button`,
-                            className: e.wide ? `wide` : ``,
+                            className: `${e.wide ? `wide ` : ``}${e.icon === `fraction` ? `fraction-key` : ``}`,
                             onClick: () => fe(e.template),
-                            children: e.label
+                            "aria-label": e.label,
+                            children: e.icon === `fraction` ? (0, Y.jsxs)(`span`, {
+                                className: `fraction-key-icon`,
+                                "aria-hidden": `true`,
+                                children: [(0, Y.jsx)(`i`, {
+                                    className: `fraction-key-box`
+                                }), (0, Y.jsx)(`i`, {
+                                    className: `fraction-key-bar`
+                                }), (0, Y.jsx)(`i`, {
+                                    className: `fraction-key-box`
+                                })]
+                            }) : e.label
                         }, `${h}-${e.label}`))
                     }), (0, Y.jsxs)(`div`, {
                         className: `keyboard-controls`,

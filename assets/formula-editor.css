@@ -39,6 +39,32 @@
   animation: formula-caret-blink 1s steps(1, end) infinite;
 }
 
+.math-keyboard .fraction-key {
+  display: grid;
+  place-items: center;
+}
+
+.fraction-key-icon {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: currentColor;
+}
+
+.fraction-key-box {
+  width: 13px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 1px;
+}
+
+.fraction-key-bar {
+  width: 22px;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 99px;
+}
+
 @keyframes formula-caret-blink {
   0%,
   48% {
