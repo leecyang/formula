@@ -20170,11 +20170,23 @@ function deleteFormulaBefore(nodes, cursor) {
     }
 }
 
+function automaticAnswerSuffix(question) {
+    if (question.module === `integral`) return `+C`;
+    if (question.module === `taylor`) {
+        return question.answer.match(/([+-]o\(x\^\{?\d+\}?\))$/)?.[1] ?? ``
+    }
+    return ``
+}
+
+function answerWithoutAutomaticSuffix(answer, suffix) {
+    return suffix && answer.endsWith(suffix) ? answer.slice(0, -suffix.length) : answer
+}
+
 function Ba() {
     let [e, t] = (0, l.useState)(!1), [n, r] = (0, l.useState)(`equivalent`), [i, a] = (0, l.useState)({}), [o, s] = (0, l.useState)(Aa()), [c, u] = (0, l.useState)(0), [answerNodes, f] = (0, l.useState)([]), [cursor, setCursor] = (0, l.useState)({
         path: [],
         index: 0
-    }), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0);
+    }), [questionHistory, setQuestionHistory] = (0, l.useState)([]), [p, m] = (0, l.useState)(`idle`), [h, g] = (0, l.useState)(`basic`), [_, v] = (0, l.useState)(``), [y, b] = (0, l.useState)(0);
     (0, l.useEffect)(() => {
         queueMicrotask(() => {
             let e = Aa();
@@ -20207,6 +20219,8 @@ function Ba() {
         ie = S.attempts === 0 ? 0 : Math.round(S.correctAttempts / S.attempts * 100),
         ae = za(i, S),
         d = serializeFormulaNodes(answerNodes),
+        autoSuffix = automaticAnswerSuffix(te),
+        submittedAnswer = `${d}${autoSuffix}`,
         oe = (0, l.useCallback)(e => {
             let t = w[e].findIndex(e => !C.has(e.id));
             return t === -1 ? 0 : t
@@ -20239,7 +20253,7 @@ function Ba() {
                     v(`先用下方公式键写下答案，再检查。`);
                     return
                 }
-                v(``), La(te, d) ? (m(`correct`), le(!0)) : (m(`wrong`), ce(e => ({
+                v(``), La(te, submittedAnswer) ? (m(`correct`), le(!0)) : (m(`wrong`), ce(e => ({
                     ...e,
                     attempts: e.attempts + 1
                 })))
@@ -20248,7 +20262,7 @@ function Ba() {
         T = () => {
             te && (f([{
                 type: `atom`,
-                tex: te.answer
+                tex: answerWithoutAutomaticSuffix(te.answer, autoSuffix)
             }]), setCursor({
                 path: [],
                 index: 1
@@ -20257,11 +20271,23 @@ function Ba() {
         E = () => {
             if (!te) return;
             let e = ee.findIndex((e, t) => t > c && !C.has(e.id)),
-                t = ee.findIndex(e => !C.has(e.id));
-            u(e === -1 ? t === -1 ? (c + 1) % ee.length : t : e), se()
+                t = ee.findIndex(e => !C.has(e.id)),
+                nextIndex = e === -1 ? t === -1 ? (c + 1) % ee.length : t : e;
+            setQuestionHistory(history => [...history, {
+                module: n,
+                index: c
+            }]), u(nextIndex), se()
         },
         de = e => {
-            r(e), u(oe(e)), se()
+            e !== n && setQuestionHistory(history => [...history, {
+                module: n,
+                index: c
+            }]), r(e), u(oe(e)), se()
+        },
+        previousQuestion = () => {
+            let previous = questionHistory[questionHistory.length - 1];
+            if (!previous) return;
+            setQuestionHistory(history => history.slice(0, -1)), r(previous.module), u(previous.index), se()
         },
         fe = template => {
             let node = createFormulaNode(template),
@@ -20290,7 +20316,7 @@ function Ba() {
             f(result.nodes), setCursor(result.cursor), m(`idle`), v(``)
         },
         he = () => {
-            b(e => e + 1), u(0), se()
+            b(e => e + 1), u(0), setQuestionHistory([]), se()
         };
     if (!e || !te) return (0, Y.jsx)(`main`, {
         className: `loading-shell`,
@@ -20306,7 +20332,9 @@ function Ba() {
     });
     let ge = C.has(te.id),
         promptWithBoundary = `${te.prompt}{}`,
-        D = p === `correct` || p === `revealed` ? `${promptWithBoundary}${te.answer}` : `${promptWithBoundary}${renderFormulaNodes(answerNodes,cursor)}`;
+        renderedAutoSuffix = autoSuffix ? `\\color{#718a72}{${autoSuffix}}` : ``,
+        D = p === `correct` || p === `revealed` ? `${promptWithBoundary}${te.answer}` : `${promptWithBoundary}${renderFormulaNodes(answerNodes,cursor)}${renderedAutoSuffix}`,
+        keyboardHint = n === `integral` ? `已自动补全 +C` : n === `taylor` ? `已自动补全无穷小项` : `光标位置智能插入`;
     return (0, Y.jsxs)(`main`, {
         className: `site-shell`,
         children: [(0, Y.jsxs)(`header`, {
@@ -20383,6 +20411,15 @@ function Ba() {
                         children: va[n].label
                     }), (0, Y.jsxs)(`button`, {
                         type: `button`,
+                        className: `previous-button`,
+                        onClick: previousQuestion,
+                        disabled: questionHistory.length === 0,
+                        title: questionHistory.length === 0 ? `还没有上一题` : `返回上一题`,
+                        children: [`← `, (0, Y.jsx)(`span`, {
+                            children: `上一题`
+                        })]
+                    }), (0, Y.jsxs)(`button`, {
+                        type: `button`,
                         className: `shuffle-button`,
                         onClick: he,
                         title: `重新打乱本模块`,
@@ -20417,11 +20454,11 @@ function Ba() {
                             children: ka[e].label
                         }, e)), (0, Y.jsx)(`span`, {
                             className: `keyboard-tip`,
-                            children: `光标位置智能插入`
+                            children: keyboardHint
                         })]
                     }), (0, Y.jsx)(`div`, {
                         className: `math-keyboard`,
-                        children: ka[h].keys.map(e => (0, Y.jsx)(`button`, {
+                        children: ka[h].keys.filter(key => !(n === `integral` && key.template === `C`) && !(n === `taylor` && key.template.startsWith(`o(`))).map(e => (0, Y.jsx)(`button`, {
                             type: `button`,
                             className: e.wide ? `wide` : ``,
                             onClick: () => fe(e.template),
