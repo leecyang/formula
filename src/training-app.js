@@ -455,9 +455,6 @@ const va = {
                 label: `−`,
                 template: `-`
             }, {
-                label: `=`,
-                template: `=`
-            }, {
                 label: `(`,
                 template: `(`
             }, {
