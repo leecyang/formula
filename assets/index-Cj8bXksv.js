@@ -20305,7 +20305,8 @@ function Ba() {
         })
     });
     let ge = C.has(te.id),
-        D = p === `correct` || p === `revealed` ? `${te.prompt}${te.answer}` : `${te.prompt}${renderFormulaNodes(answerNodes,cursor)}`;
+        promptWithBoundary = `${te.prompt}{}`,
+        D = p === `correct` || p === `revealed` ? `${promptWithBoundary}${te.answer}` : `${promptWithBoundary}${renderFormulaNodes(answerNodes,cursor)}`;
     return (0, Y.jsxs)(`main`, {
         className: `site-shell`,
         children: [(0, Y.jsxs)(`header`, {
